@@ -59,15 +59,132 @@
 <hr>
 
   
-<div style="width: 100%; overflow-x: auto;">
-  <div style="width: 1255px; height: 890px; overflow: hidden; margin: 0 auto; position: relative;">
-    <iframe 
-      src="https://docs.google.com/spreadsheets/d/10Dzsh1w_onTGvbXSwhJcfOV77Wl0OxYQiFUewM-e_4Q/edit?rm=minimal&gid=2092132062#gid=2092132062" 
-      style="position: absolute; top: -26px; left: -46px; width: 1301px; height: 950px; border: 0;" 
-      scrolling="no">
-    </iframe>
+<div id="pga-golfer-widget" style="max-width: 1200px; margin: 0 auto; font-family: Arial, sans-serif; padding: 12px;">
+  <div style="text-align: center; margin-bottom: 18px;">
+    <select id="golfer-select" style="padding: 10px 14px; font-size: 16px; min-width: 260px; max-width: 100%; border: 1px solid #ccc; border-radius: 6px;">
+      <option value="">Loading golfers...</option>
+    </select>
+  </div>
+
+  <div id="golfer-results" style="display: none;">
+    <div style="display: flex; flex-wrap: wrap; gap: 20px;">
+      <!-- Jason Column -->
+      <div style="flex: 1 1 450px; min-width: 0; overflow-x: auto;">
+        <h3 style="margin: 0 0 8px; padding: 8px; background: #f3f4f6; border-radius: 4px;">
+          Jason's Pick Summary — <span id="ja-summary">0 Picks | $0</span>
+        </h3>
+        <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+          <thead>
+            <tr style="background: #1f2937; color: #fff; text-align: left;">
+              <th style="padding: 8px;">Year</th>
+              <th style="padding: 8px;">Tournament</th>
+              <th style="padding: 8px;">Score</th>
+              <th style="padding: 8px;">Place</th>
+              <th style="padding: 8px;">Earnings</th>
+            </tr>
+          </thead>
+          <tbody id="ja-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Josh Column -->
+      <div style="flex: 1 1 450px; min-width: 0; overflow-x: auto;">
+        <h3 style="margin: 0 0 8px; padding: 8px; background: #f3f4f6; border-radius: 4px;">
+          Josh's Pick Summary — <span id="js-summary">0 Picks | $0</span>
+        </h3>
+        <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+          <thead>
+            <tr style="background: #1f2937; color: #fff; text-align: left;">
+              <th style="padding: 8px;">Year</th>
+              <th style="padding: 8px;">Tournament</th>
+              <th style="padding: 8px;">Score</th>
+              <th style="padding: 8px;">Place</th>
+              <th style="padding: 8px;">Earnings</th>
+            </tr>
+          </thead>
+          <tbody id="js-tbody"></tbody>
+        </table>
+      </div>
+    </div>
   </div>
 </div>
+
+<script>
+(function() {
+  const SHEET_ID = "10Dzsh1w_onTGvbXSwhJcfOV77Wl0OxYQiFUewM-e_4Q";
+  const CSV_URL = `https://google.com{SHEET_ID}/gviz/tq?tqx=out:csv&sheet=import`;
+  let rows = [];
+
+  function parseCSV(text) {
+    const out = [];
+    let row = [], cur = "", inQuotes = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i], next = text[i + 1];
+      if (ch === '"' && inQuotes && next === '"') { cur += '"'; i++; }
+      else if (ch === '"') { inQuotes = !inQuotes; }
+      else if (ch === ',' && !inQuotes) { row.push(cur.trim()); cur = ""; }
+      else if ((ch === '\n' || (ch === '\r' && next === '\n')) && !inQuotes) {
+        if (ch === '\r') i++;
+        row.push(cur.trim()); out.push(row); row = []; cur = "";
+      } else { cur += ch; }
+    }
+    if (cur.length || row.length) { row.push(cur.trim()); out.push(row); }
+    return out;
+  }
+
+  const parseMoney = val => Number(String(val || "0").replace(/[^0-9.-]/g, "")) || 0;
+  const fmtMoney = num => "$" + Math.round(num).toLocaleString("en-US");
+
+  fetch(CSV_URL)
+    .then(r => r.text())
+    .then(csv => {
+      rows = parseCSV(csv).slice(1); // Skip header row
+      const golfers = new Set();
+      rows.forEach(r => {
+        if (r[8]) golfers.add(r[8]);   // Col I: JA_Pick
+        if (r[12]) golfers.add(r[12]); // Col M: JS_Pick
+      });
+      const sel = document.getElementById("golfer-select");
+      sel.innerHTML = '<option value="">Select Golfer...</option>' +
+        Array.from(golfers).sort().map(g => `<option value="${g.replace(/"/g, '&quot;')}">${g}</option>`).join("");
+    })
+    .catch(() => {
+      document.getElementById("golfer-select").innerHTML = '<option value="">Error loading sheet data</option>';
+    });
+
+  document.getElementById("golfer-select").addEventListener("change", function() {
+    const golfer = this.value;
+    const wrap = document.getElementById("golfer-results");
+    if (!golfer) { wrap.style.display = "none"; return; }
+
+    // Sort newest year first
+    const sorted = [...rows].sort((a, b) => Number(b[0] || 0) - Number(a[0] || 0));
+
+    let jaCount = 0, jaTotal = 0, jaHtml = "";
+    let jsCount = 0, jsTotal = 0, jsHtml = "";
+
+    sorted.forEach(r => {
+      if (r[8] === golfer) {
+        const earn = parseMoney(r[11]);
+        jaCount++; jaTotal += earn;
+        jaHtml += `<tr style="border-bottom:1px solid #e5e7eb;"><td style="padding:7px;">${r[0]||""}</td><td style="padding:7px;">${r[1]||""}</td><td style="padding:7px;">${r[9]||""}</td><td style="padding:7px;">${r[10]||""}</td><td style="padding:7px;">${fmtMoney(earn)}</td></tr>`;
+      }
+      if (r[12] === golfer) {
+        const earn = parseMoney(r[15]);
+        jsCount++; jsTotal += earn;
+        jsHtml += `<tr style="border-bottom:1px solid #e5e7eb;"><td style="padding:7px;">${r[0]||""}</td><td style="padding:7px;">${r[1]||""}</td><td style="padding:7px;">${r[13]||""}</td><td style="padding:7px;">${r[14]||""}</td><td style="padding:7px;">${fmtMoney(earn)}</td></tr>`;
+      }
+    });
+
+    document.getElementById("ja-summary").textContent = `${jaCount} Picks | ${fmtMoney(jaTotal)}`;
+    document.getElementById("js-summary").textContent = `${jsCount} Picks | ${fmtMoney(jsTotal)}`;
+    document.getElementById("ja-tbody").innerHTML = jaHtml || '<tr><td colspan="5" style="padding:8px;color:#6b7280;">Never picked by Jason</td></tr>';
+    document.getElementById("js-tbody").innerHTML = jsHtml || '<tr><td colspan="5" style="padding:8px;color:#6b7280;">Never picked by Josh</td></tr>';
+    wrap.style.display = "block";
+  });
+})();
+</script>
+
 
 
 
