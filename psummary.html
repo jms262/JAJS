@@ -58,7 +58,7 @@
 </div>
 <hr>
 
-  <p align=center>test5 update</p>
+  <p align=center>test6 update</p>
   
 <div id="pga-golfer-widget" style="max-width: 1200px; margin: 0 auto; font-family: Arial, sans-serif; padding: 12px;">
   <div style="text-align: center; margin-bottom: 18px;">
@@ -114,7 +114,8 @@
 
 <script>
 (function() {
-    const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRS78KEOiNxe5FND7hrgdCdcY2TnCFSNX7QKyNMlFXG1-ZduhTnKxlPE4BMTd47KSuCX2zRAVEtQZTJ/pub?gid=0&single=true&output=csv";
+  const PUB_ID = "2PACX-1vRS78KEOiNxe5FND7hrgdCdcY2TnCFSNX7QKyNMlFXG1-ZduhTnKxlPE4BMTd47KSuCX2zRAVEtQZTJ";
+  const CSV_URL = ["https://", "https://google.com", "/spreadsheets/d/e/", PUB_ID, "/pub?gid=0&single=true&output=csv"].join("");
   let rows = [];
 
   function parseCSV(text) {
@@ -140,11 +141,11 @@
   fetch(CSV_URL)
     .then(r => r.text())
     .then(csv => {
-      rows = parseCSV(csv).slice(1); // Skip header row
+      rows = parseCSV(csv).slice(1);
       const golfers = new Set();
       rows.forEach(r => {
-        if (r[8]) golfers.add(r[8]);   // Col I: JA_Pick
-        if (r[12]) golfers.add(r[12]); // Col M: JS_Pick
+        if (r[8] && r[8] !== "Rained Out") golfers.add(r[8]);
+        if (r[12] && r[12] !== "Rained Out") golfers.add(r[12]);
       });
       const sel = document.getElementById("golfer-select");
       sel.innerHTML = '<option value="">Select Golfer...</option>' +
@@ -159,33 +160,39 @@
     const wrap = document.getElementById("golfer-results");
     if (!golfer) { wrap.style.display = "none"; return; }
 
-    // Sort newest year first
     const sorted = [...rows].sort((a, b) => Number(b[0] || 0) - Number(a[0] || 0));
 
-    let jaCount = 0, jaTotal = 0, jaHtml = "";
-    let jsCount = 0, jsTotal = 0, jsHtml = "";
+    let jaTotal = 0, jaHtml = "";
+    let jsTotal = 0, jsHtml = "";
 
     sorted.forEach(r => {
       if (r[8] === golfer) {
         const earn = parseMoney(r[11]);
-        jaCount++; jaTotal += earn;
-        jaHtml += `<tr style="border-bottom:1px solid #e5e7eb;"><td style="padding:7px;">${r[0]||""}</td><td style="padding:7px;">${r[1]||""}</td><td style="padding:7px;">${r[9]||""}</td><td style="padding:7px;">${r[10]||""}</td><td style="padding:7px;">${fmtMoney(earn)}</td></tr>`;
+        jaTotal += earn;
+        jaHtml += `<tr style="border-bottom:1px solid #e5e7eb; text-align:center;"><td style="padding:7px;">${r[0]||""}</td><td style="padding:7px;">${r[1]||""}</td><td style="padding:7px;">${r[9]||""}</td><td style="padding:7px;">${r[10]||""}</td><td style="padding:7px;">${fmtMoney(earn)}</td></tr>`;
       }
       if (r[12] === golfer) {
         const earn = parseMoney(r[15]);
-        jsCount++; jsTotal += earn;
-        jsHtml += `<tr style="border-bottom:1px solid #e5e7eb;"><td style="padding:7px;">${r[0]||""}</td><td style="padding:7px;">${r[1]||""}</td><td style="padding:7px;">${r[13]||""}</td><td style="padding:7px;">${r[14]||""}</td><td style="padding:7px;">${fmtMoney(earn)}</td></tr>`;
+        jsTotal += earn;
+        jsHtml += `<tr style="border-bottom:1px solid #e5e7eb; text-align:center;"><td style="padding:7px;">${r[0]||""}</td><td style="padding:7px;">${r[1]||""}</td><td style="padding:7px;">${r[13]||""}</td><td style="padding:7px;">${r[14]||""}</td><td style="padding:7px;">${fmtMoney(earn)}</td></tr>`;
       }
     });
 
-    document.getElementById("ja-summary").textContent = `${jaCount} Picks | ${fmtMoney(jaTotal)}`;
-    document.getElementById("js-summary").textContent = `${jsCount} Picks | ${fmtMoney(jsTotal)}`;
-    document.getElementById("ja-tbody").innerHTML = jaHtml || '<tr><td colspan="5" style="padding:8px;color:#6b7280;">Never picked by Jason</td></tr>';
-    document.getElementById("js-tbody").innerHTML = jsHtml || '<tr><td colspan="5" style="padding:8px;color:#6b7280;">Never picked by Josh</td></tr>';
+    document.getElementById("ja-tbody").innerHTML = jaHtml || '<tr><td colspan="5" style="padding:8px;color:#6b7280;text-align:center;">Never picked by Jason</td></tr>';
+    document.getElementById("js-tbody").innerHTML = jsHtml || '<tr><td colspan="5" style="padding:8px;color:#6b7280;text-align:center;">Never picked by Josh</td></tr>';
+
+    document.getElementById("ja-tfoot").innerHTML = jaHtml
+      ? `<tr style="background:#f3f4f6; font-weight:bold; border-top:2px solid #1f2937; text-align:center;"><td colspan="4" style="padding:8px;">Total</td><td style="padding:8px;">${fmtMoney(jaTotal)}</td></tr>`
+      : "";
+    document.getElementById("js-tfoot").innerHTML = jsHtml
+      ? `<tr style="background:#f3f4f6; font-weight:bold; border-top:2px solid #1f2937; text-align:center;"><td colspan="4" style="padding:8px;">Total</td><td style="padding:8px;">${fmtMoney(jsTotal)}</td></tr>`
+      : "";
+
     wrap.style.display = "block";
   });
 })();
 </script>
+
 
 
 
