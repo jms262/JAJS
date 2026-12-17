@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>PGA Pick'em Challenge: Historical Data - Tournament Summary</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="css/w3.css">
+<link rel="stylesheet" href="css/w3-theme-black.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.3.0/css/font-awesome.min.css">
+<link rel="icon" href="img/golfball.jpg">
+<!-- URL of Template: https://www.w3schools.com/css/css_rwd_templates.asp -->
+</head>
+<body>
+
+<!-- Side Navigation -->
+<nav class="w3-sidebar w3-bar-block w3-card w3-animate-left w3-center w3-medium" 
+     style="display:none; width:195px; height:auto; max-height:90vh; padding-bottom:10px;" 
+     id="mySidebar">
+  <button class="w3-bar-item w3-button" onclick="w3_close()">Close <i class="fa fa-remove"></i></button>
+  <a href="index.html" class="w3-bar-item w3-button">Home</a>
+  <a href="schedule.html" class="w3-bar-item w3-button">Schedule</a>
+  <a href="weekly.html" class="w3-bar-item w3-button">Weekly</a>
+  <a href="stats.html" class="w3-bar-item w3-button">Stats</a>
+  <a href="rules.html" class="w3-bar-item w3-button">Rules</a>
+  <a href="archive.html" class="w3-bar-item w3-button">Past Years</a>
+  <a href="tsummary.html" class="w3-bar-item w3-button">Tournament Summary</a>
+  <a href="psummary.html" class="w3-bar-item w3-button">Player Summary</a>
+</nav>
+
+
+
+<!-- Header -->
+<header class="w3-container w3-theme w3-padding" id="myHeader">
+  <i onclick="w3_open()" class="fa fa-bars w3-xlarge w3-button w3-theme"></i>
+  <div class="w3-center">
+  <h1 class="w3-xxxlarge w3-animate-bottom">PGA Pick'em Challenge</h1>
+  <h4>Summary of Tournament Histories</h4>
+  </div>
+</header>
+
+<!-- Modal -->
+<div id="id01" class="w3-modal">
+    <div class="w3-modal-content w3-card-4 w3-animate-top">
+      <header class="w3-container w3-theme-l1">
+        <span onclick="document.getElementById('id01').style.display='none'"
+        class="w3-button w3-display-topright">×</span>
+        <h4>Oh snap! We just showed you a modal..</h4>
+        <h5>Because we can <i class="fa fa-smile-o"></i></h5>
+      </header>
+      <div class="w3-padding">
+        <p>Cool huh? Ok, enough teasing around..</p>
+        <p>Go to our <a class="w3-btn" href="/w3css/default.asp">W3.CSS Tutorial</a> to learn more!</p>
+      </div>
+      <footer class="w3-container w3-theme-l1">
+        <p>Modal footer</p>
+      </footer>
+    </div>
+</div>
+<hr>
+
+  <p align=center>test1 update</p>
+  
+<div id="pga-course-widget" style="max-width: 1200px; margin: 0 auto; font-family: Arial, sans-serif; padding: 12px;">
+  <div style="text-align: center; margin-bottom: 18px;">
+    <select id="course-select" style="padding: 10px 14px; font-size: 16px; min-width: 280px; max-width: 100%; border: 1px solid #ccc; border-radius: 6px;">
+      <option value="">Loading courses...</option>
+    </select>
+  </div>
+
+  <div id="course-results" style="display: none;">
+    <div style="display: flex; flex-wrap: wrap; gap: 20px;">
+      <!-- Jason Column -->
+      <div style="flex: 1 1 480px; min-width: 0; overflow-x: auto;">
+        <h3 style="margin: 0 0 8px; padding: 8px; background: #f3f4f6; border-radius: 4px; text-align: center;">
+          Jason's Pick Summary
+        </h3>
+        <table style="width: 100%; border-collapse: collapse; font-size: 14px; text-align: center;">
+          <thead>
+            <tr style="background: #1f2937; color: #fff; text-align: center;">
+              <th style="padding: 8px;">Year</th>
+              <th style="padding: 8px;">Tournament</th>
+              <th style="padding: 8px;">Golfer</th>
+              <th style="padding: 8px;">Score</th>
+              <th style="padding: 8px;">Place</th>
+              <th style="padding: 8px;">Earnings</th>
+            </tr>
+          </thead>
+          <tbody id="c-ja-tbody"></tbody>
+          <tfoot id="c-ja-tfoot"></tfoot>
+        </table>
+      </div>
+
+      <!-- Josh Column -->
+      <div style="flex: 1 1 480px; min-width: 0; overflow-x: auto;">
+        <h3 style="margin: 0 0 8px; padding: 8px; background: #f3f4f6; border-radius: 4px; text-align: center;">
+          Josh's Pick Summary
+        </h3>
+        <table style="width: 100%; border-collapse: collapse; font-size: 14px; text-align: center;">
+          <thead>
+            <tr style="background: #1f2937; color: #fff; text-align: center;">
+              <th style="padding: 8px;">Year</th>
+              <th style="padding: 8px;">Tournament</th>
+              <th style="padding: 8px;">Golfer</th>
+              <th style="padding: 8px;">Score</th>
+              <th style="padding: 8px;">Place</th>
+              <th style="padding: 8px;">Earnings</th>
+            </tr>
+          </thead>
+          <tbody id="c-js-tbody"></tbody>
+          <tfoot id="c-js-tfoot"></tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const PUB_ID = "2PACX-1vRS78KEOiNxe5FND7hrgdCdcY2TnCFSNX7QKyNMlFXG1-ZduhTnKxlPE4BMTd47KSuCX2zRAVEtQZTJ";
+  const CSV_URL = ["https://", "https://google.com", "/spreadsheets/d/e/", PUB_ID, "/pub?gid=0&single=true&output=csv"].join("");
+  let rows = [];
+
+  function parseCSV(text) {
+    const out = [];
+    let row = [], cur = "", inQuotes = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i], next = text[i + 1];
+      if (ch === '"' && inQuotes && next === '"') { cur += '"'; i++; }
+      else if (ch === '"') { inQuotes = !inQuotes; }
+      else if (ch === ',' && !inQuotes) { row.push(cur.trim()); cur = ""; }
+      else if ((ch === '\n' || (ch === '\r' && next === '\n')) && !inQuotes) {
+        if (ch === '\r') i++;
+        row.push(cur.trim()); out.push(row); row = []; cur = "";
+      } else { cur += ch; }
+    }
+    if (cur.length || row.length) { row.push(cur.trim()); out.push(row); }
+    return out;
+  }
+
+  const parseMoney = val => Number(String(val || "0").replace(/[^0-9.-]/g, "")) || 0;
+  const fmtMoney = num => "$" + Math.round(num).toLocaleString("en-US");
+
+  fetch(CSV_URL)
+    .then(r => r.text())
+    .then(csv => {
+      rows = parseCSV(csv).slice(1).filter(r => r[4] && (r[8] || r[12]));
+      const courses = new Set();
+      rows.forEach(r => courses.add(r[4]));
+      const sel = document.getElementById("course-select");
+      sel.innerHTML = '<option value="">Select Course...</option>' +
+        Array.from(courses).sort().map(c => `<option value="${c.replace(/"/g, '&quot;')}">${c}</option>`).join("");
+    })
+    .catch(() => {
+      document.getElementById("course-select").innerHTML = '<option value="">Error loading sheet data</option>';
+    });
+
+  document.getElementById("course-select").addEventListener("change", function() {
+    const course = this.value;
+    const wrap = document.getElementById("course-results");
+    if (!course) { wrap.style.display = "none"; return; }
+
+    const sorted = rows
+      .filter(r => r[4] === course)
+      .sort((a, b) => Number(b[0] || 0) - Number(a[0] || 0));
+
+    let jaTotal = 0, jaHtml = "";
+    let jsTotal = 0, jsHtml = "";
+
+    sorted.forEach(r => {
+      if (r[8]) {
+        const earn = parseMoney(r[11]);
+        jaTotal += earn;
+        jaHtml += `<tr style="border-bottom:1px solid #e5e7eb; text-align:center;"><td style="padding:7px;">${r[0]||""}</td><td style="padding:7px;">${r[1]||""}</td><td style="padding:7px;">${r[8]||""}</td><td style="padding:7px;">${r[9]||""}</td><td style="padding:7px;">${r[10]||""}</td><td style="padding:7px;">${fmtMoney(earn)}</td></tr>`;
+      }
+      if (r[12]) {
+        const earn = parseMoney(r[15]);
+        jsTotal += earn;
+        jsHtml += `<tr style="border-bottom:1px solid #e5e7eb; text-align:center;"><td style="padding:7px;">${r[0]||""}</td><td style="padding:7px;">${r[1]||""}</td><td style="padding:7px;">${r[12]||""}</td><td style="padding:7px;">${r[13]||""}</td><td style="padding:7px;">${r[14]||""}</td><td style="padding:7px;">${fmtMoney(earn)}</td></tr>`;
+      }
+    });
+
+    document.getElementById("c-ja-tbody").innerHTML = jaHtml || '<tr><td colspan="6" style="padding:8px;color:#6b7280;text-align:center;">No picks recorded</td></tr>';
+    document.getElementById("c-js-tbody").innerHTML = jsHtml || '<tr><td colspan="6" style="padding:8px;color:#6b7280;text-align:center;">No picks recorded</td></tr>';
+
+    document.getElementById("c-ja-tfoot").innerHTML = jaHtml
+      ? `<tr style="background:#f3f4f6; font-weight:bold; border-top:2px solid #1f2937; text-align:center;"><td colspan="5" style="padding:8px;">Total</td><td style="padding:8px;">${fmtMoney(jaTotal)}</td></tr>`
+      : "";
+    document.getElementById("c-js-tfoot").innerHTML = jsHtml
+      ? `<tr style="background:#f3f4f6; font-weight:bold; border-top:2px solid #1f2937; text-align:center;"><td colspan="5" style="padding:8px;">Total</td><td style="padding:8px;">${fmtMoney(jsTotal)}</td></tr>`
+      : "";
+
+    wrap.style.display = "block";
+  });
+})();
+</script>
+
+
+
+
+
+
+<br>
+
+<!-- Footer -->
+<footer>
+  <hr>
+  <img class="bg" src="img/pebblefooter.jpeg">
+  <div style="position:relative;bottom:55px;" class="w3-tooltip w3-right">
+    <span class="w3-text w3-theme-light w3-padding">Go To Top</span> 
+    <a class="w3-text-white" href="#myHeader"><span class="w3-xlarge">
+    <i class="fa fa-chevron-circle-up"></i></span></a>
+  </div>
+</footer>
+
+<!-- Script for Sidebar, Tabs, Accordions, Progress bars and slideshows -->
+<script>
+// Side navigation
+function w3_open() {
+  var x = document.getElementById("mySidebar");
+  x.style.width = "100%";
+  x.style.fontSize = "40px";
+  x.style.paddingTop = "10%";
+  x.style.display = "block";
+}
+function w3_close() {
+  document.getElementById("mySidebar").style.display = "none";
+}
+
+// Tabs
+function openCity(evt, cityName) {
+  var i;
+  var x = document.getElementsByClassName("city");
+  for (i = 0; i < x.length; i++) {
+    x[i].style.display = "none";
+  }
+  var activebtn = document.getElementsByClassName("testbtn");
+  for (i = 0; i < x.length; i++) {
+    activebtn[i].className = activebtn[i].className.replace(" w3-dark-grey", "");
+  }
+  document.getElementById(cityName).style.display = "block";
+  evt.currentTarget.className += " w3-dark-grey";
+}
+
+var mybtn = document.getElementsByClassName("testbtn")[0];
+mybtn.click();
+
+// Accordions
+function myAccFunc(id) {
+  var x = document.getElementById(id);
+  if (x.className.indexOf("w3-show") == -1) {
+    x.className += " w3-show";
+  } else {
+    x.className = x.className.replace(" w3-show", "");
+  }
+}
+
+// Slideshows
+var slideIndex = 1;
+
+function plusDivs(n) {
+  slideIndex = slideIndex + n;
+  showDivs(slideIndex);
+}
+
+function showDivs(n) {
+  var x = document.getElementsByClassName("mySlides");
+  if (n > x.length) {slideIndex = 1}
+  if (n < 1) {slideIndex = x.length} ;
+  for (i = 0; i < x.length; i++) {
+    x[i].style.display = "none";
+  }
+  x[slideIndex-1].style.display = "block";
+}
+
+showDivs(1);
+
+// Progress Bars
+function move() {
+  var elem = document.getElementById("myBar");
+  var width = 5;
+  var id = setInterval(frame, 10);
+  function frame() {
+    if (width == 100) {
+      clearInterval(id);
+    } else {
+      width++;
+      elem.style.width = width + '%';
+      elem.innerHTML = width * 1  + '%';
+    }
+  }
+}
+</script>
+
+</body>
+</html>
