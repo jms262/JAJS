@@ -77,17 +77,131 @@
   </select>
 </p>
 
-<!--
-<hr>
-<div style="width: 100%; overflow-x: auto;">
-  <iframe 
-    src="https://docs.google.com/spreadsheets/d/e/2PACX-1vRbqpkOVLenQYgqMpLMQuot3W_8Qt64kl7j1rFvmmeUT6X-7eQapNkRdZxAxcGaWlNi4wao-wAGopJD/pubhtml?gid=0&single=true&widget=false&chrome=false" 
-    style="display: block; margin: 0 auto; width: 1300px; height: 950px; border: 0;" 
-    scrolling="no">
-  </iframe>
+<div id="pga-summary-widget" style="max-width: 1200px; margin: 0 auto; font-family: Arial, sans-serif; padding: 12px;">
+  <h2 style="text-align: center; margin: 0 0 14px;">All-Time &amp; Season History Summary</h2>
+  <div id="summary-status" style="text-align: center; color: #6b7280; padding: 12px;">Loading historical summary...</div>
+
+  <div id="summary-table-wrap" style="display: none; overflow-x: auto;">
+    <table style="width: 100%; border-collapse: collapse; font-size: 14px; text-align: center;">
+      <thead>
+        <tr style="background: #1f2937; color: #fff; text-align: center;">
+          <th style="padding: 9px;">Year</th>
+          <th style="padding: 9px;">Events</th>
+          <th style="padding: 9px;">Jason Total $</th>
+          <th style="padding: 9px;">Josh Total $</th>
+          <th style="padding: 9px;">Jason Wins</th>
+          <th style="padding: 9px;">Josh Wins</th>
+          <th style="padding: 9px;">Ties</th>
+          <th style="padding: 9px;">Jason Beers</th>
+          <th style="padding: 9px;">Josh Beers</th>
+          <th style="padding: 9px;">Jason MCs</th>
+          <th style="padding: 9px;">Josh MCs</th>
+        </tr>
+      </thead>
+      <tbody id="sum-tbody"></tbody>
+      <tfoot id="sum-tfoot"></tfoot>
+    </table>
+  </div>
 </div>
 
--->  
+<script>
+(function() {
+  const PUB_ID = "2PACX-1vRS78KEOiNxe5FND7hrgdCdcY2TnCFSNX7QKyNMlFXG1-ZduhTnKxlPE4BMTd47KSuCX2zRAVEtQZTJ";
+  const CSV_URL = ["https://docs.", "https://google.com", PUB_ID, "/pub?gid=0&single=true&output=csv"].join("");
+
+  function parseCSV(text) {
+    const out = [];
+    let row = [], cur = "", inQuotes = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i], next = text[i + 1];
+      if (ch === '"' && inQuotes && next === '"') { cur += '"'; i++; }
+      else if (ch === '"') { inQuotes = !inQuotes; }
+      else if (ch === ',' && !inQuotes) { row.push(cur.trim()); cur = ""; }
+      else if ((ch === '\n' || (ch === '\r' && next === '\n')) && !inQuotes) {
+        if (ch === '\r') i++;
+        row.push(cur.trim()); out.push(row); row = []; cur = "";
+      } else { cur += ch; }
+    }
+    if (cur.length || row.length) { row.push(cur.trim()); out.push(row); }
+    return out;
+  }
+
+  const parseMoney = val => Number(String(val || "0").replace(/[^0-9.-]/g, "")) || 0;
+  const fmtMoney = num => "$" + Math.round(num).toLocaleString("en-US");
+
+  fetch(CSV_URL)
+    .then(r => r.text())
+    .then(csv => {
+      const rows = parseCSV(csv).slice(1).filter(r => r[0] && String(r[3] || "").toUpperCase() === "FINAL");
+      const byYear = {};
+
+      rows.forEach(r => {
+        const yr = r[0];
+        if (!byYear[yr]) {
+          byYear[yr] = { events: 0, ja$: 0, js$: 0, jaW: 0, jsW: 0, ties: 0, jaBeers: 0, jsBeers: 0, jaMC: 0, jsMC: 0 };
+        }
+        const s = byYear[yr];
+        const beers = Number(r[7]) || 0;
+        const winner = String(r[16] || "").trim().toLowerCase();
+
+        s.events++;
+        s.ja$ += parseMoney(r[11]);
+        s.js$ += parseMoney(r[15]);
+
+        if (winner === "jason" || winner === "ja") { s.jaW++; s.jaBeers += beers; }
+        else if (winner === "josh" || winner === "js") { s.jsW++; s.jsBeers += beers; }
+        else if (winner === "tie") { s.ties++; }
+
+        if (String(r[9] || "").toUpperCase() === "MC") s.jaMC++;
+        if (String(r[13] || "").toUpperCase() === "MC") s.jsMC++;
+      });
+
+      const years = Object.keys(byYear).sort((a, b) => Number(b) - Number(a));
+      const tot = { events: 0, ja$: 0, js$: 0, jaW: 0, jsW: 0, ties: 0, jaBeers: 0, jsBeers: 0, jaMC: 0, jsMC: 0 };
+      let bodyHtml = "";
+
+      years.forEach(yr => {
+        const s = byYear[yr];
+        Object.keys(tot).forEach(k => tot[k] += s[k]);
+        bodyHtml += `<tr style="border-bottom:1px solid #e5e7eb; text-align:center;">
+          <td style="padding:8px; font-weight:bold;">${yr}</td>
+          <td style="padding:8px;">${s.events}</td>
+          <td style="padding:8px;">${fmtMoney(s.ja$)}</td>
+          <td style="padding:8px;">${fmtMoney(s.js$)}</td>
+          <td style="padding:8px;">${s.jaW}</td>
+          <td style="padding:8px;">${s.jsW}</td>
+          <td style="padding:8px;">${s.ties}</td>
+          <td style="padding:8px;">${s.jaBeers}</td>
+          <td style="padding:8px;">${s.jsBeers}</td>
+          <td style="padding:8px;">${s.jaMC}</td>
+          <td style="padding:8px;">${s.jsMC}</td>
+        </tr>`;
+      });
+
+      document.getElementById("sum-tbody").innerHTML = bodyHtml;
+      document.getElementById("sum-tfoot").innerHTML = `<tr style="background:#f3f4f6; font-weight:bold; border-top:2px solid #1f2937; text-align:center;">
+        <td style="padding:9px;">All-Time</td>
+        <td style="padding:9px;">${tot.events}</td>
+        <td style="padding:9px;">${fmtMoney(tot.ja$)}</td>
+        <td style="padding:9px;">${fmtMoney(tot.js$)}</td>
+        <td style="padding:9px;">${tot.jaW}</td>
+        <td style="padding:9px;">${tot.jsW}</td>
+        <td style="padding:9px;">${tot.ties}</td>
+        <td style="padding:9px;">${tot.jaBeers}</td>
+        <td style="padding:9px;">${tot.jsBeers}</td>
+        <td style="padding:9px;">${tot.jaMC}</td>
+        <td style="padding:9px;">${tot.jsMC}</td>
+      </tr>`;
+
+      document.getElementById("summary-status").style.display = "none";
+      document.getElementById("summary-table-wrap").style.display = "block";
+    })
+    .catch(() => {
+      document.getElementById("summary-status").textContent = "Error loading summary data.";
+    });
+})();
+</script>
+
 
 <br>
 
