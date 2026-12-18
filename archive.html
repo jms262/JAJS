@@ -106,8 +106,8 @@
 
 <script>
 (function() {
-  const PUB_ID = "2PACX-1vRS78KEOiNxe5FND7hrgdCdcY2TnCFSNX7QKyNMlFXG1-ZduhTnKxlPE4BMTd47KSuCX2zRAVEtQZTJ";
-  const CSV_URL = ["https://docs.", "https://google.com", PUB_ID, "/pub?gid=0&single=true&output=csv"].join("");
+    const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRS78KEOiNxe5FND7hrgdCdcY2TnCFSNX7QKyNMlFXG1-ZduhTnKxlPE4BMTd47KSuCX2zRAVEtQZTJ/pub?gid=0&single=true&output=csv";
+  let rows = [];
 
   function parseCSV(text) {
     const out = [];
